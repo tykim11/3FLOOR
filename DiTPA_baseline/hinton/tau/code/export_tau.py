@@ -14,11 +14,12 @@ import export_3floor as EX
 
 HERE = Path(__file__).resolve().parent
 DST = Path(os.environ.get("EXPORT_TAU_DST", Path.home() / "git/3FLOOR/DiTPA_baseline/hinton/tau"))  # override for dry runs
-PAIRS = ("pi-libero", "gr00t-libero", "gr00t-robocasa")
-NAME = {"pi-libero": "π0.5 · LIBERO", "gr00t-libero": "GR00T N1.6 · LIBERO", "gr00t-robocasa": "GR00T N1.6 · RoboCasa Kitchen 24"}
+PAIRS = ("pi-libero", "gr00t-libero", "gr00t-robocasa", "xiaomi-robocasa")
+NAME = {"pi-libero": "π0.5 · LIBERO", "gr00t-libero": "GR00T N1.6 · LIBERO", "gr00t-robocasa": "GR00T N1.6 · RoboCasa Kitchen 24",
+        "xiaomi-robocasa": "Xiaomi-Robotics-1 · RoboCasa Kitchen 24"}
 CODE = ("fit_tau.py", "tau_eval_maps.py", "run_tau.sh", "export_tau.py", "subset_pi05.py", "th_subsets.py",
         "run_th_subsets_worker.sh", "run_subsets.sh", "fit_subsets.py", "fit_tau_ext.py", "run_tau_gr_now.sh",
-        "run_tau_rc.sh", "run_tau_ladder.sh", "run_tau_ladder_pi.sh")
+        "run_tau_rc.sh", "run_tau_ladder.sh", "run_tau_ladder_pi.sh", "fit_tau_xiaomi.py", "run_tau_xr.sh")
 LADDER_WORK = {"pi-libero": "pi05", "gr00t-libero": "gr00t-libero"}
 TH_CELLS = {"pi-libero": {"0.940": 231, "0.960": 212, "0.980": 157}, "gr00t-libero": {"0.940": 105, "0.960": 81, "0.980": 47}}
 
@@ -66,7 +67,7 @@ def main():
                                 "mcnemar_exact_p": r.get("mcnemar_exact_p", ""), "gpu": r.get("gpu", "")})
             for f in sorted((res / "closed_loop").glob("*.csv")):
                 EX.copy_clean(f, DST / f"closed_loop_{pair}_{f.name}")
-            work = HERE / "work" / ("pi05" if pair == "pi-libero" else pair) / "tau" / "out"
+            work = HERE / "work" / ("pi05" if pair == "pi-libero" else pair) / "tau" / ("all/out" if pair == "xiaomi-robocasa" else "out")
             if work.exists():
                 EX.tar_dir(work, DST / f"closed_loop_{pair}_eval.tar.gz", f"{pair}/tau_eval")
         # tau ladder below the plan's grid (user request 12-06), fit_tau_ext.py + run_tau_ladder*.sh
@@ -146,7 +147,7 @@ def readme(fits, sweep, success, lad_rows=()):
     w("## τ 스윕 (D_τ, 규칙 A·B)\n")
     w("- 표의 값은 명목 절감(재사용 칸 ÷ 전체 칸)과 오프라인 action MSE 중앙값이다.")
     w("- π0.5 선택 MSE는 exp2 train 140 call, test MSE는 exp2 test 140 call에서 쟀다. GR00T는 보정 call에서 쟀다.")
-    w("- Threshold 열은 같은 τ에서 Threshold 맵이 재사용하는 칸 수다. 전체 칸은 π0.5 360, GR00T 256이다.\n")
+    w("- Threshold 열은 같은 τ에서 Threshold 맵이 재사용하는 칸 수다. 전체 칸은 π0.5 360, GR00T 256, Xiaomi 360이다.\n")
     for pair in fits:
         rs = [r for r in sweep if r["pair"] == pair and r["map"] == "D_tau"]
         selk = "train_mse_median" if pair == "pi-libero" else "calib_mse_median"
@@ -174,6 +175,10 @@ def readme(fits, sweep, success, lad_rows=()):
               f"{('+' + r['gained'] + '/−' + r['lost']) if r['gained'] else '–'} | {fmt(r['mcnemar_exact_p'], '{:.3f}')} | "
               f"{'' if r['status'] == 'run' else r['status']} |")
         w("")
+        if any(r["pair"] == "xiaomi-robocasa" for r in success):
+            w("- Xiaomi-RoboCasa(사용자 요청 12-06 23:00): 맵만 새로 돌렸다(`run_tau_xr.sh`). dense는 기존 exp5 eval(`../xiaomi-robocasa`, 182/240)의 "
+              "같은 에피소드를 쓰고, 맵은 그 dense를 돌린 GPU에서 돌렸다(GPU0 125, GPU1 115). 같은 프로세스 짝이 아니므로 실행 간 잡음이 섞인다"
+              "(exp5 같은 GPU 재실행에서 성공 일치 11/12).\n")
     if lad_rows:
         w("## τ 사다리: τ를 0.500까지 낮춘 맵 (계획 밖 추가)\n")
         w("- 계획의 τ 범위(0.900–0.995)에서는 GR00T 맵이 {1}, {1,3} 둘뿐이고, π0.5는 절감 40–60%만 폐루프를 돌렸다.")
@@ -210,11 +215,16 @@ def readme(fits, sweep, success, lad_rows=()):
     w("6. 칸 P10 프로파일 출처")
     w("   - π0.5와 GR00T-LIBERO: Threshold 5090 프로파일(같은 보정 에피소드)을 썼다.")
     w("   - GR00T-RoboCasa: Hinton에서 다시 잰 값을 썼다.")
+    w("   - Xiaomi-RoboCasa: 기존 DiTPA 보정(Hinton, Kitchen 48 에피소드)의 인접 step 코사인만 있다. 후보 판정은 앞 step이 후보가 아니면 "
+      "항상 k−1과 비교하므로, 첫 후보까지는 인접 값만으로 정확하다. τ 0.900–0.995에서는 step 4만 후보가 되어(점수 0.849/0.862/0.896/0.907) "
+      "비인접 쌍이 필요 없었다(`fit_tau_xiaomi.py`). MSE는 한 step 맵이라 보정의 단독 생략 MSE와 같다.")
     w("   - 단독 생략 MSE와 폐루프는 Hinton에서 쟀다.")
     w("7. 마지막 step을 강제로 계산하지는 않는다. 계획서와 같다.")
     w("8. τ 사다리(위 절)는 계획 밖 추가다. τ를 0.500까지 낮췄고, 주 조건은 계획 범위에서 정한 그대로 두었다.")
     w("9. GR00T-LIBERO {1,3}은 두 번 돌렸다. 1차는 126/130(dense 123, p 0.45), 사다리 실행은 124/130(dense 123, p 1.0)이다.")
-    w("10. GR00T-RoboCasa {1,3} 폐루프는 계획의 \"시간이 남으면\" 항목으로 돌렸다. Xiaomi-RoboCasa는 돌리지 않았다.")
+    w("10. GR00T-RoboCasa {1,3} 폐루프는 계획의 \"시간이 남으면\" 항목으로 돌렸다.")
+    w("11. Xiaomi-RoboCasa는 계획 밖 추가다(사용자 요청, Threshold 비교 그림의 DiTPA 칸). τ 주 조건은 step 4 하나(절감 20%)다. "
+      "기존 DiTPA S2 맵 {3}, {2,3}과 다르다. dense는 새로 돌리지 않고 exp5 eval의 dense를 같은 GPU로 짝지었다.")
     return "\n".join(L) + "\n"
 
 

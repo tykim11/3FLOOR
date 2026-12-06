@@ -21,12 +21,13 @@
 - π0.5 · LIBERO: 3FLOOR Threshold_based/5090/pi-libero/profile.tar.gz (26 에피소드, 418 call). Threshold 맵과 비교: τ=0.94: q10 324/324 일치, 재사용 칸 231 = Threshold 231; τ=0.96: q10 324/324 일치, 재사용 칸 212 = Threshold 212; τ=0.98: q10 324/324 일치, 재사용 칸 157 = Threshold 157
 - GR00T N1.6 · LIBERO: 3FLOOR Threshold_based/5090/gr00t-libero/profile.tar.gz (26 에피소드, 438 call). Threshold 맵과 비교: τ=0.94: q10 192/192 일치, 재사용 칸 105 = Threshold 105; τ=0.96: q10 192/192 일치, 재사용 칸 81 = Threshold 81; τ=0.98: q10 192/192 일치, 재사용 칸 47 = Threshold 47
 - GR00T N1.6 · RoboCasa Kitchen 24: th_subsets.py cos_pairs (Hinton) (48 에피소드, 2150 call)
+- Xiaomi-Robotics-1 · RoboCasa Kitchen 24: Hinton DiTPA calibration work/xiaomi-robocasa/calib (adjacent-step cosines only) (48 에피소드, 1648 call)
 
 ## τ 스윕 (D_τ, 규칙 A·B)
 
 - 표의 값은 명목 절감(재사용 칸 ÷ 전체 칸)과 오프라인 action MSE 중앙값이다.
 - π0.5 선택 MSE는 exp2 train 140 call, test MSE는 exp2 test 140 call에서 쟀다. GR00T는 보정 call에서 쟀다.
-- Threshold 열은 같은 τ에서 Threshold 맵이 재사용하는 칸 수다. 전체 칸은 π0.5 360, GR00T 256이다.
+- Threshold 열은 같은 τ에서 Threshold 맵이 재사용하는 칸 수다. 전체 칸은 π0.5 360, GR00T 256, Xiaomi 360이다.
 
 ### π0.5 · LIBERO
 
@@ -169,6 +170,33 @@ Pareto(규칙 A, 비용 = 명목 절감, 정확도 = 선택 MSE 중앙값)에서
 
 Pareto(규칙 A, 비용 = 명목 절감, 정확도 = 선택 MSE 중앙값)에서 절감 40%에 가장 가까운 점이 주 조건이다: 재사용 step [1, 3], 절감 50%, 맵 `ditpa_dtau0900_A` (같은 맵이 나오는 τ/n: 0.900/D_tau, 0.900/n=2, 0.905/D_tau, 0.905/n=2, 0.910/D_tau, 0.910/n=2, 0.915/D_tau, 0.915/n=2, 0.920/D_tau, 0.920/n=2, 0.925/D_tau, 0.925/n=2, 0.930/D_tau, 0.930/n=2, 0.935/D_tau, 0.935/n=2).
 
+### Xiaomi-Robotics-1 · RoboCasa Kitchen 24
+
+| τ | 규칙 | C(τ) | D_τ 재사용 step | 재사용 칸 | 절감 | MSE 중앙값(선택) | MSE 중앙값(test) | Threshold 칸 |
+|---|---|---|---|---|---|---|---|---|
+| 0.900 | A | 4 | 4 | 72 | 20% | 8.47e-04 | – |  |
+| 0.905 | A | 4 | 4 | 72 | 20% | 8.47e-04 | – |  |
+| 0.910 | A | – | 없음(dense) | 0 | 0% | 0.00e+00 | – |  |
+| 0.915 | A | – | 없음(dense) | 0 | 0% | 0.00e+00 | – |  |
+| 0.920 | A | – | 없음(dense) | 0 | 0% | 0.00e+00 | – |  |
+| 0.925 | A | – | 없음(dense) | 0 | 0% | 0.00e+00 | – |  |
+| 0.930 | A | – | 없음(dense) | 0 | 0% | 0.00e+00 | – |  |
+| 0.935 | A | – | 없음(dense) | 0 | 0% | 0.00e+00 | – |  |
+| 0.940 | A | – | 없음(dense) | 0 | 0% | 0.00e+00 | – |  |
+| 0.945 | A | – | 없음(dense) | 0 | 0% | 0.00e+00 | – |  |
+| 0.950 | A | – | 없음(dense) | 0 | 0% | 0.00e+00 | – |  |
+| 0.955 | A | – | 없음(dense) | 0 | 0% | 0.00e+00 | – |  |
+| 0.960 | A | – | 없음(dense) | 0 | 0% | 0.00e+00 | – |  |
+| 0.965 | A | – | 없음(dense) | 0 | 0% | 0.00e+00 | – |  |
+| 0.970 | A | – | 없음(dense) | 0 | 0% | 0.00e+00 | – |  |
+| 0.975 | A | – | 없음(dense) | 0 | 0% | 0.00e+00 | – |  |
+| 0.980 | A | – | 없음(dense) | 0 | 0% | 0.00e+00 | – |  |
+| 0.985 | A | – | 없음(dense) | 0 | 0% | 0.00e+00 | – |  |
+| 0.990 | A | – | 없음(dense) | 0 | 0% | 0.00e+00 | – |  |
+| 0.995 | A | – | 없음(dense) | 0 | 0% | 0.00e+00 | – |  |
+
+Pareto(규칙 A, 비용 = 명목 절감, 정확도 = 선택 MSE 중앙값)에서 절감 40%에 가장 가까운 점이 주 조건이다: 재사용 step [4], 절감 20%, 맵 `ditpa_dtau0900_A` (같은 맵이 나오는 τ/n: 0.900/D_tau, 0.905/D_tau).
+
 ## 폐루프 성공률
 
 - 조건: LIBERO 130 에피소드(init 0–9), RoboCasa Kitchen 24 240 에피소드를 같은 프로세스·같은 GPU에서 dense와 짝지어 돌렸다.
@@ -188,6 +216,9 @@ Pareto(규칙 A, 비용 = 명목 절감, 정확도 = 선택 MSE 중앙값)에서
 | GR00T N1.6 · RoboCasa Kitchen 24 | D_0.96 `ditpa_dtau0960_A` | 1 | – | 156 | – | – | same steps as existing exp5 ditpa_d25 (n=1), not run |
 | GR00T N1.6 · RoboCasa Kitchen 24 | D_0.94 `ditpa_dtau0940_A` | 1 | – | 156 | – | – | same steps as existing exp5 ditpa_d25 (n=1), not run |
 | GR00T N1.6 · RoboCasa Kitchen 24 | main `ditpa_dtau0900_A` | 1 3 | 152/240 | 156 | +19/−23 | 0.644 |  |
+| Xiaomi-Robotics-1 · RoboCasa Kitchen 24 | 주 조건 `ditpa_dtau0900_A` | 4 | 177/240 | 182 | +11/−16 | 0.442 | run (dense: exp5 eval 재사용, 에피소드마다 같은 GPU) |
+
+- Xiaomi-RoboCasa(사용자 요청 12-06 23:00): 맵만 새로 돌렸다(`run_tau_xr.sh`). dense는 기존 exp5 eval(`../xiaomi-robocasa`, 182/240)의 같은 에피소드를 쓰고, 맵은 그 dense를 돌린 GPU에서 돌렸다(GPU0 125, GPU1 115). 같은 프로세스 짝이 아니므로 실행 간 잡음이 섞인다(exp5 같은 GPU 재실행에서 성공 일치 11/12).
 
 ## τ 사다리: τ를 0.500까지 낮춘 맵 (계획 밖 추가)
 
@@ -252,8 +283,10 @@ Pareto(규칙 A, 비용 = 명목 절감, 정확도 = 선택 MSE 중앙값)에서
 6. 칸 P10 프로파일 출처
    - π0.5와 GR00T-LIBERO: Threshold 5090 프로파일(같은 보정 에피소드)을 썼다.
    - GR00T-RoboCasa: Hinton에서 다시 잰 값을 썼다.
+   - Xiaomi-RoboCasa: 기존 DiTPA 보정(Hinton, Kitchen 48 에피소드)의 인접 step 코사인만 있다. 후보 판정은 앞 step이 후보가 아니면 항상 k−1과 비교하므로, 첫 후보까지는 인접 값만으로 정확하다. τ 0.900–0.995에서는 step 4만 후보가 되어(점수 0.849/0.862/0.896/0.907) 비인접 쌍이 필요 없었다(`fit_tau_xiaomi.py`). MSE는 한 step 맵이라 보정의 단독 생략 MSE와 같다.
    - 단독 생략 MSE와 폐루프는 Hinton에서 쟀다.
 7. 마지막 step을 강제로 계산하지는 않는다. 계획서와 같다.
 8. τ 사다리(위 절)는 계획 밖 추가다. τ를 0.500까지 낮췄고, 주 조건은 계획 범위에서 정한 그대로 두었다.
 9. GR00T-LIBERO {1,3}은 두 번 돌렸다. 1차는 126/130(dense 123, p 0.45), 사다리 실행은 124/130(dense 123, p 1.0)이다.
-10. GR00T-RoboCasa {1,3} 폐루프는 계획의 "시간이 남으면" 항목으로 돌렸다. Xiaomi-RoboCasa는 돌리지 않았다.
+10. GR00T-RoboCasa {1,3} 폐루프는 계획의 "시간이 남으면" 항목으로 돌렸다.
+11. Xiaomi-RoboCasa는 계획 밖 추가다(사용자 요청, Threshold 비교 그림의 DiTPA 칸). τ 주 조건은 step 4 하나(절감 20%)다. 기존 DiTPA S2 맵 {3}, {2,3}과 다르다. dense는 새로 돌리지 않고 exp5 eval의 dense를 같은 GPU로 짝지었다.
