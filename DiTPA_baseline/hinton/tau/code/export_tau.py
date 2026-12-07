@@ -19,8 +19,8 @@ NAME = {"pi-libero": "π0.5 · LIBERO", "gr00t-libero": "GR00T N1.6 · LIBERO", 
         "xiaomi-robocasa": "Xiaomi-Robotics-1 · RoboCasa Kitchen 24"}
 CODE = ("fit_tau.py", "tau_eval_maps.py", "run_tau.sh", "export_tau.py", "subset_pi05.py", "th_subsets.py",
         "run_th_subsets_worker.sh", "run_subsets.sh", "fit_subsets.py", "fit_tau_ext.py", "run_tau_gr_now.sh",
-        "run_tau_rc.sh", "run_tau_ladder.sh", "run_tau_ladder_pi.sh", "fit_tau_xiaomi.py", "run_tau_xr.sh")
-LADDER_WORK = {"pi-libero": "pi05", "gr00t-libero": "gr00t-libero"}
+        "run_tau_rc.sh", "run_tau_ladder.sh", "run_tau_ladder_pi.sh", "fit_tau_xiaomi.py", "run_tau_xr.sh", "run_next_1207.sh")
+LADDER_WORK = {"pi-libero": "pi05", "gr00t-libero": "gr00t-libero", "gr00t-robocasa": "gr00t-robocasa"}
 TH_CELLS = {"pi-libero": {"0.940": 231, "0.960": 212, "0.980": 157}, "gr00t-libero": {"0.940": 105, "0.960": 81, "0.980": 47}}
 
 
@@ -184,14 +184,16 @@ def readme(fits, sweep, success, lad_rows=()):
         w("- 계획의 τ 범위(0.900–0.995)에서는 GR00T 맵이 {1}, {1,3} 둘뿐이고, π0.5는 절감 40–60%만 폐루프를 돌렸다.")
         w("- 같은 규칙 A(칸 평균, 마지막 계산 step 기준, 재확인 포함)로 τ를 0.500까지 낮춰, 재사용 step 집합이 바뀌는 지점마다 맵을 하나씩 만들었다(`fit_tau_ext.py`).")
         w("- 맵 이름의 τ는 그 집합이 나오는 가장 높은 τ다. 주 조건(계획 τ 범위의 Pareto)은 바꾸지 않았다.")
-        w("- 폐루프는 사다리마다 한 실행에서 새 dense와 짝지었다(`run_tau_ladder.sh`, `run_tau_ladder_pi.sh`).")
+        w("- 폐루프는 사다리마다 한 실행에서 새 dense와 짝지었다(`run_tau_ladder.sh`, `run_tau_ladder_pi.sh`, RoboCasa는 `run_next_1207.sh`).")
         w("  - π0.5는 절감 20·30·70·80·90%에서 그 절감이 처음 나오는 가장 높은 τ의 맵을 돌렸다. 40–60%는 위의 폐루프 결과를 쓴다.")
-        w("  - RoboCasa는 {1,3}만 새 맵이고, 나머지는 기존 exp5 n=1–3 맵과 같아 다시 돌리지 않았다.")
-        w("- 결과 (eager, GPU 공유, 130 에피소드, 에피소드마다 같은 GPU에서 dense와 짝):")
+        w("  - RoboCasa는 처음에 {1,3}만 돌렸다. 나머지 {1}, {1,2}, {1,2,3}은 기존 exp5 n=1–3 맵과 같다. 12-07에 네 맵 모두를 한 실행에서 새 dense와 다시 돌렸다(240 에피소드).")
+        w("- 결과 (eager, GPU 공유, LIBERO 130·RoboCasa 240 에피소드, 에피소드마다 같은 GPU에서 dense와 짝):")
         w("  - π0.5: τ0.99–0.83(절감 20–80%)은 모두 dense 125/130과 차이가 없다(최저 τ0.83 122/130, p 0.453). "
           "같은 절감의 기존 연속 맵(`../sweep_curve.csv`, 스윕 실행, GPU0, 그 실행 dense 125/130)은 n=7 121/130, n=8 114/130(p 0.003)이다. "
           "90%(τ0.535)는 연속 n=9와 같은 맵이고 95/130으로 떨어진다(스윕 n=9 94/130).")
-        w("  - GR00T-LIBERO: τ0.96–0.77(절감 25–75%) 4개 맵 모두 dense 123/130과 차이가 없다.\n")
+        w("  - GR00T-LIBERO: τ0.96–0.77(절감 25–75%) 4개 맵 모두 dense 123/130과 차이가 없다.")
+        w("  - GR00T-RoboCasa: τ0.96–0.72(절감 25–75%) 4개 맵 모두 dense 149/240과 차이가 없다(147–158/240, p ≥ 0.175). "
+          "얻음/잃음이 맵마다 35–68 에피소드로 커서 실행 간 잡음이 크다. 같은 {1,3}이 1차 실행에서는 152/240(dense 156)이었다.\n")
         for pair in dict.fromkeys(r["pair"] for r in lad_rows):
             w(f"### {NAME[pair]}\n")
             w("| 맵 | τ 범위 | 재사용 step | 절감 | 연속? | MSE 중앙값(선택) | 폐루프 | 성공 | dense | 얻음/잃음 | p |")
@@ -222,7 +224,7 @@ def readme(fits, sweep, success, lad_rows=()):
     w("7. 마지막 step을 강제로 계산하지는 않는다. 계획서와 같다.")
     w("8. τ 사다리(위 절)는 계획 밖 추가다. τ를 0.500까지 낮췄고, 주 조건은 계획 범위에서 정한 그대로 두었다.")
     w("9. GR00T-LIBERO {1,3}은 두 번 돌렸다. 1차는 126/130(dense 123, p 0.45), 사다리 실행은 124/130(dense 123, p 1.0)이다.")
-    w("10. GR00T-RoboCasa {1,3} 폐루프는 계획의 \"시간이 남으면\" 항목으로 돌렸다.")
+    w("10. GR00T-RoboCasa {1,3} 폐루프는 계획의 \"시간이 남으면\" 항목으로 돌렸다. 사다리 실행(12-07)에서 한 번 더 돌렸다: 155/240(dense 149, p 0.42).")
     w("11. Xiaomi-RoboCasa는 계획 밖 추가다(사용자 요청, Threshold 비교 그림의 DiTPA 칸). τ 주 조건은 step 4 하나(절감 20%)다. "
       "기존 DiTPA S2 맵 {3}, {2,3}과 다르다. dense는 새로 돌리지 않고 exp5 eval의 dense를 같은 GPU로 짝지었다.")
     return "\n".join(L) + "\n"
