@@ -227,6 +227,11 @@ def main():
               f"스윕 실행 GPU 분포: {next((gpu_short(r['gpu']) for r in (cv or []) if r['condition'] == 'dense' and r['source'] == 'sweep'), '–')}.")
         w("- dense 재실행의 얻음/잃음은 재사용이 전혀 없을 때의 실행 간 잡음이다. 재사용 조건의 얻음/잃음이 이 범위 안이면 "
           "재사용 효과와 잡음을 구분할 수 없다(추정).")
+        if (HERE / "work/xiaomi-robocasa/sweep/partial_dense_before_resume_1207").exists():
+            w("- Xiaomi 스윕은 12-06 19:47에 113/240 에피소드에서 멈췄다가(사용자 요청, GPU를 DiTPA-τ에 넘김) 12-07 12:56에 이어서 "
+              "남은 127개를 돌렸다(`run_next_1207.sh`). 멈출 때 dense만 끝나 있던 5개 에피소드는 그 dense를 쓰지 않고 처음부터 다시 "
+              "돌렸다. 그래서 에피소드마다 dense와 n=3·4가 같은 프로세스·같은 GPU에서 돌았다는 조건은 그대로다. "
+              "두 날의 GPU 공유 상태는 달랐다.")
         cb = rd(HERE / "results/pi-libero/sweep/check_b_g0.json")
         if cb:
             w(f"- π0.5 실행 경로 검증(B, {gpu_short(cb['gpu'])}, 모든 맵 {len(cb['maps'])}개 × {len(cb['calls'])}호출): "

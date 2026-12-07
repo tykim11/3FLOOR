@@ -114,12 +114,19 @@ ditpa_d40 승률(호출별 MSE가 더 작은 비율, 동률 0.5): vs P_40 0.0%, 
 | GR00T N1.6 · RoboCasa Kitchen 24 | 1 | ditpa_d25 | 1 | 64 | – | 159/240 (66.2%) | 153 | +26/−20 | 0.461 | C |
 | GR00T N1.6 · RoboCasa Kitchen 24 | 2 | ditpa_d50 | 1, 2 | 128 | – | 159/240 (66.2%) | 153 | +26/−20 | 0.461 | C |
 | GR00T N1.6 · RoboCasa Kitchen 24 | 3 (포화) | ditpa_d75 | 1, 2, 3 | 192 | – | 155/240 (64.6%) | 159 | +27/−31 | 0.694 | sweep |
-| Xiaomi-Robotics-1 · RoboCasa Kitchen 24 | | 중단 (사용자 요청, 113/240 에피소드에서 멈춤, 결과 미포함) | | | | | | | | |
+| Xiaomi-Robotics-1 · RoboCasa Kitchen 24 | 0 | dense | – | 0 | – | 182/240 (75.8%) | – | – | – | C |
+| Xiaomi-Robotics-1 · RoboCasa Kitchen 24 | 0 | dense | – | 0 | – | 179/240 (74.6%) | – | – | – | sweep |
+| Xiaomi-Robotics-1 · RoboCasa Kitchen 24 | 1 | ditpa_d20 | 3 | 72 | – | 176/240 (73.3%) | 182 | +9/−15 | 0.307 | C |
+| Xiaomi-Robotics-1 · RoboCasa Kitchen 24 | 2 | ditpa_d40 | 2, 3 | 144 | – | 177/240 (73.8%) | 182 | +10/−15 | 0.424 | C |
+| Xiaomi-Robotics-1 · RoboCasa Kitchen 24 | 3 (포화) | ditpa_d60 | 1, 2, 3 | 216 | – | 182/240 (75.8%) | 179 | +14/−11 | 0.690 | sweep |
+| Xiaomi-Robotics-1 · RoboCasa Kitchen 24 | 4 (포화) | ditpa_d80 | 1, 2, 3, 4 | 288 | – | 171/240 (71.2%) | 179 | +10/−18 | 0.185 | sweep |
 
 - π0.5 · LIBERO dense 재실행(C 실행의 dense 대 스윕 실행의 dense, 같은 에피소드가 같은 GPU에서 돈 130개): 성공 125 → 125, 얻음/잃음 +0/−0 (p=1.000), 성공 여부 같음 130/130, 전체 액션 해시 같음 128/130, 초기 상태 해시 같음 130/130. 스윕 짝(조건 대 스윕 dense)의 초기 상태 불일치 합계 0. 스윕 실행 GPU 분포: RTX PRO 6000 x130.
 - GR00T N1.6 · LIBERO dense 재실행(C 실행의 dense 대 스윕 실행의 dense, 같은 에피소드가 같은 GPU에서 돈 67개): 성공 64 → 64, 얻음/잃음 +0/−0 (p=1.000), 성공 여부 같음 67/67, 전체 액션 해시 같음 67/67, 초기 상태 해시 같음 67/67. 스윕 짝(조건 대 스윕 dense)의 초기 상태 불일치 합계 0. 스윕 실행 GPU 분포: RTX PRO 6000 x92 / RTX PRO 5000 x38.
 - GR00T N1.6 · RoboCasa Kitchen 24 dense 재실행(C 실행의 dense 대 스윕 실행의 dense, 같은 에피소드가 같은 GPU에서 돈 117개): 성공 76 → 77, 얻음/잃음 +5/−4 (p=1.000), 성공 여부 같음 108/117, 전체 액션 해시 같음 61/117, 초기 상태 해시 같음 117/117. 스윕 짝(조건 대 스윕 dense)의 초기 상태 불일치 합계 0. 스윕 실행 GPU 분포: RTX PRO 6000 x194 / RTX PRO 5000 x46.
+- Xiaomi-Robotics-1 · RoboCasa Kitchen 24 dense 재실행(C 실행의 dense 대 스윕 실행의 dense, 같은 에피소드가 같은 GPU에서 돈 136개): 성공 102 → 101, 얻음/잃음 +2/−3 (p=1.000), 성공 여부 같음 131/136, 전체 액션 해시 같음 64/136, 초기 상태 해시 같음 136/136. 스윕 짝(조건 대 스윕 dense)의 초기 상태 불일치 합계 0. 스윕 실행 GPU 분포: RTX PRO 6000 x129 / RTX PRO 5000 x111.
 - dense 재실행의 얻음/잃음은 재사용이 전혀 없을 때의 실행 간 잡음이다. 재사용 조건의 얻음/잃음이 이 범위 안이면 재사용 효과와 잡음을 구분할 수 없다(추정).
+- Xiaomi 스윕은 12-06 19:47에 113/240 에피소드에서 멈췄다가(사용자 요청, GPU를 DiTPA-τ에 넘김) 12-07 12:56에 이어서 남은 127개를 돌렸다(`run_next_1207.sh`). 멈출 때 dense만 끝나 있던 5개 에피소드는 그 dense를 쓰지 않고 처음부터 다시 돌렸다. 그래서 에피소드마다 dense와 n=3·4가 같은 프로세스·같은 GPU에서 돌았다는 조건은 그대로다. 두 날의 GPU 공유 상태는 달랐다.
 - π0.5 실행 경로 검증(B, RTX PRO 6000, 모든 맵 9개 × 12호출): 전부 비트 단위 일치. [check_b_g0.json](pi-libero/sweep/check_b_g0.json)
 
 π0.5 오프라인 오차(D와 같은 test 관측 140개, RTX PRO 6000, eager). D에 있던 조건(ditpa_d20, ditpa_d40, P_40, S6)은 D와 같은 값이 나왔다.
