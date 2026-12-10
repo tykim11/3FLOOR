@@ -19,7 +19,7 @@ NAME = {"pi-libero": "π0.5 · LIBERO", "gr00t-libero": "GR00T N1.6 · LIBERO", 
         "xiaomi-robocasa": "Xiaomi-Robotics-1 · RoboCasa Kitchen 24"}
 CODE = ("fit_tau.py", "tau_eval_maps.py", "run_tau.sh", "export_tau.py", "subset_pi05.py", "th_subsets.py",
         "run_th_subsets_worker.sh", "run_subsets.sh", "fit_subsets.py", "fit_tau_ext.py", "run_tau_gr_now.sh",
-        "run_tau_rc.sh", "run_tau_ladder.sh", "run_tau_ladder_pi.sh", "fit_tau_xiaomi.py", "run_tau_xr.sh", "run_next_1207.sh")
+        "run_tau_rc.sh", "run_tau_ladder.sh", "run_tau_ladder_pi.sh", "fit_tau_xiaomi.py", "run_tau_xr.sh", "run_next_1207.sh", "comparison_check.py")
 LADDER_WORK = {"pi-libero": "pi05", "gr00t-libero": "gr00t-libero", "gr00t-robocasa": "gr00t-robocasa"}
 TH_CELLS = {"pi-libero": {"0.940": 231, "0.960": 212, "0.980": 157}, "gr00t-libero": {"0.940": 105, "0.960": 81, "0.980": 47}}
 
@@ -113,6 +113,8 @@ def main():
                 w.writerows(data)
     for c in CODE:
         EX.copy_clean(HERE / c, DST / "code" / c)
+    if (HERE / "results" / "ditpa_comparison_check.csv").exists():  # comparison_check.py (user request 12-11)
+        EX.copy_clean(HERE / "results" / "ditpa_comparison_check.csv", DST / "ditpa_comparison_check.csv")
     (DST / "README.md").write_text(EX.clean(readme(fits, sweep, success, lad_rows)))
     EX.scan(DST)
     print("exported to", DST)
@@ -204,6 +206,28 @@ def readme(fits, sweep, success, lad_rows=()):
                   f"{r['closed_loop']} | {(r['success'] + '/' + r['episodes']) if r['success'] else '–'} | {r['dense_success'] or '–'} | "
                   f"{('+' + r['gained'] + '/−' + r['lost']) if r['gained'] else '–'} | {fmt(r['mcnemar_exact_p'], '{:.3f}')} |")
             w("")
+    cc = rows(HERE / "results" / "ditpa_comparison_check.csv")
+    if cc:
+        w("## Threshold 비교 그림의 DiTPA 칸 점검 (사용자 요청 12-11)\n")
+        w("- 대상은 `Threshold_based/summary/ditpa_comparison`의 그림과 `points.csv`, Thor 측정 `Threshold_based/ditpa_eval`이다(커밋 09587cd, 12-06).")
+        w("- 표 전체는 [`ditpa_comparison_check.csv`](ditpa_comparison_check.csv)에 있고, `comparison_check.py`로 만들었다.\n")
+        w("| 조합 | DiTPA-τ 주 조건 (재사용 step) | Hinton 성공 | 같은 실행 dense (얻음/잃음, p) | 그림 성공률 | Thor DiTPA 조건 | 정규화 latency: 그림 / 같은 측정 dense 기준 |")
+        w("|---|---|---|---|---|---|---|")
+        for r in cc:
+            w(f"| {NAME[r['pair']]} | `{r['tau_main_map']}` ({r['reuse_steps'].replace(' ', ', ')}) | "
+              f"{r['hinton_success']}/{r['hinton_episodes']} ({r['hinton_success_pct']}%) | "
+              f"{r['paired_dense_success']} (+{r['gained']}/−{r['lost']}, p {r['mcnemar_exact_p']}) | {r['figure_ditpa_success_pct']}% | "
+              f"{r['thor_ditpa_condition']} | {float(r['figure_norm_latency']):.3f} / {float(r['same_run_norm_latency']):.3f} |")
+        w("")
+        w("1. 그림의 DiTPA 성공률은 네 칸 모두 Hinton 값과 같다(반올림). Xiaomi는 177/240 = 73.75%이고, 그림의 73.7은 버림 값이다.")
+        w("2. Xiaomi latency는 step 수를 5 → 4로 줄인 조건에서 쟀다. 성공률은 5 step을 돌리며 step 4가 step 3의 출력을 재사용한 조건이다"
+          "(`maps/xiaomi-robocasa/ditpa_dtau0900_A.json`, 72칸). 재사용 step도 Euler 업데이트·adaLN·gate는 계산하므로 step 축소보다 "
+          "조금 느릴 것이다(추정). 같은 맵으로 Thor에서 다시 재야 짝이 맞는다.")
+        w("3. 그림은 DiTPA P50을 다른 측정(`success_latency_tradeoff.csv`의 Naive P50)으로 나눴다. 같은 Thor 측정의 dense로 나눈 값은 표의 오른쪽 값이다.")
+        w("4. 그림의 Naive·Ours 성공률은 RTX 5090·H100 실행이고, DiTPA는 Hinton(RTX PRO 6000·5000) 실행이다. "
+          "DiTPA를 짝지은 dense가 그림의 Naive와 다르다. RoboCasa는 dense만 다시 돌려도 Hinton에서 149–159/240이었다.")
+        w("5. π0.5와 GR00T의 latency는 연속 step(1…n)을 재사용해 쟀고, 성공률 맵은 π0.5 {1,2,4,6}, GR00T {1,3}처럼 비연속이다. "
+          "재사용 step 수와 칸 수가 같으므로, 어느 step을 재사용하는지가 latency를 바꾸지 않는다면 짝이 맞는다(가정).\n")
     w("## 원문·계획과 다른 점\n")
     w("1. Pareto 비용으로 지연시간 대신 명목 절감(재사용 칸 ÷ 전체 칸)을 썼다. π0.5는 tau_sweep.csv에 MAC 기준 절감도 함께 적었다.")
     w("2. 원문의 \"20 iteration마다 full denoising\"은 생략했다.")

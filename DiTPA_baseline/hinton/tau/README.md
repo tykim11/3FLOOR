@@ -270,6 +270,24 @@ Pareto(규칙 A, 비용 = 명목 절감, 정확도 = 선택 MSE 중앙값)에서
 | `ditpa_dtau0860_A` | 0.725–0.860 | 1 2 | 50% | 예 | 2.08e-05 | 사다리 실행 | 158/240 | 149 | +27/−18 | 0.233 |
 | `ditpa_dtau0720_A` | 0.500–0.720 | 1 2 3 | 75% | 예 | 1.80e-03 | 사다리 실행 | 147/240 | 149 | +33/−35 | 0.904 |
 
+## Threshold 비교 그림의 DiTPA 칸 점검 (사용자 요청 12-11)
+
+- 대상은 `Threshold_based/summary/ditpa_comparison`의 그림과 `points.csv`, Thor 측정 `Threshold_based/ditpa_eval`이다(커밋 09587cd, 12-06).
+- 표 전체는 [`ditpa_comparison_check.csv`](ditpa_comparison_check.csv)에 있고, `comparison_check.py`로 만들었다.
+
+| 조합 | DiTPA-τ 주 조건 (재사용 step) | Hinton 성공 | 같은 실행 dense (얻음/잃음, p) | 그림 성공률 | Thor DiTPA 조건 | 정규화 latency: 그림 / 같은 측정 dense 기준 |
+|---|---|---|---|---|---|---|
+| π0.5 · LIBERO | `ditpa_dtau0960_A_n4` (1, 2, 4, 6) | 124/130 (95.38%) | 124 (+3/−3, p 1.0) | 95.4% | 10 step 중 4 step 재사용(연속) | 0.829 / 0.835 |
+| GR00T N1.6 · LIBERO | `ditpa_dtau0900_A` (1, 3) | 126/130 (96.92%) | 123 (+5/−2, p 0.453) | 96.9% | 4 step 중 2 step 재사용(연속) | 0.754 / 0.742 |
+| GR00T N1.6 · RoboCasa Kitchen 24 | `ditpa_dtau0900_A` (1, 3) | 152/240 (63.33%) | 156 (+19/−23, p 0.644) | 63.3% | 4 step 중 2 step 재사용(연속) | 0.743 / 0.750 |
+| Xiaomi-Robotics-1 · RoboCasa Kitchen 24 | `ditpa_dtau0900_A` (4) | 177/240 (73.75%) | 182 (+11/−16, p 0.442) | 73.7% | step 수 5 → 4(재사용 없음) | 0.909 / 0.883 |
+
+1. 그림의 DiTPA 성공률은 네 칸 모두 Hinton 값과 같다(반올림). Xiaomi는 177/240 = 73.75%이고, 그림의 73.7은 버림 값이다.
+2. Xiaomi latency는 step 수를 5 → 4로 줄인 조건에서 쟀다. 성공률은 5 step을 돌리며 step 4가 step 3의 출력을 재사용한 조건이다(`maps/xiaomi-robocasa/ditpa_dtau0900_A.json`, 72칸). 재사용 step도 Euler 업데이트·adaLN·gate는 계산하므로 step 축소보다 조금 느릴 것이다(추정). 같은 맵으로 Thor에서 다시 재야 짝이 맞는다.
+3. 그림은 DiTPA P50을 다른 측정(`success_latency_tradeoff.csv`의 Naive P50)으로 나눴다. 같은 Thor 측정의 dense로 나눈 값은 표의 오른쪽 값이다.
+4. 그림의 Naive·Ours 성공률은 RTX 5090·H100 실행이고, DiTPA는 Hinton(RTX PRO 6000·5000) 실행이다. DiTPA를 짝지은 dense가 그림의 Naive와 다르다. RoboCasa는 dense만 다시 돌려도 Hinton에서 149–159/240이었다.
+5. π0.5와 GR00T의 latency는 연속 step(1…n)을 재사용해 쟀고, 성공률 맵은 π0.5 {1,2,4,6}, GR00T {1,3}처럼 비연속이다. 재사용 step 수와 칸 수가 같으므로, 어느 step을 재사용하는지가 latency를 바꾸지 않는다면 짝이 맞는다(가정).
+
 ## 원문·계획과 다른 점
 
 1. Pareto 비용으로 지연시간 대신 명목 절감(재사용 칸 ÷ 전체 칸)을 썼다. π0.5는 tau_sweep.csv에 MAC 기준 절감도 함께 적었다.
